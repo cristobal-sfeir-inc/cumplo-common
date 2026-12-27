@@ -7,6 +7,7 @@ from typing import Any
 import ulid
 from google.cloud.firestore_v1 import Client as FirestoreClient
 from google.cloud.firestore_v1 import CollectionReference
+from pydantic import ValidationError
 
 from cumplo_common.models import User
 from cumplo_common.utils.constants import DISABLED_COLLECTION, EMAILS_COLLECTION, KEYS_COLLECTION, USERS_COLLECTION
@@ -82,16 +83,24 @@ class UserCollection:
 
     def list(self) -> Generator[User]:
         """
-        List all users.
+        List all users, except those with invalid data.
 
         Yields:
             Generator[User, None, None]: Iterable of User objects
 
         """
         logger.info("Getting all users from Firestore")
-        for user in self.collection.stream():
-            if data := user.to_dict():
-                yield User(id=ulid.parse(user.id), **data)
+        for document in self.collection.stream():
+            if not (data := document.to_dict()):
+                continue
+            try:
+                user = User(id=ulid.parse(document.id), **data)
+            except ValidationError as error:
+                # NOTE: Only the names of the fields, because the values are personal data
+                fields = ", ".join(".".join(map(str, x["loc"])) for x in error.errors())
+                logger.error(f"Skipped user {document.id}, invalid fields: {fields}")  # noqa: TRY400
+                continue
+            yield user
 
     def create(self, user: User) -> None:
         """
