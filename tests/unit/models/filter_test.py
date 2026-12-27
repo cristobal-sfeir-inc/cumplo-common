@@ -25,13 +25,13 @@ class TestFilterConfiguration:
         filter_1 = FilterConfiguration.model_validate({
             "id": cls.id_1,
             "minimum_irr": "1.1",
-            "minimum_score": 0.5,
+            "minimum_amount": 1000,
             "minimum_duration": 30,
         })
         filter_2 = FilterConfiguration.model_validate({
             "id": cls.id_2,
             "minimum_irr": "1.1",
-            "minimum_score": 0.5,
+            "minimum_amount": 1000,
             "minimum_duration": 30,
         })
         assert filter_1 == filter_2
@@ -42,13 +42,13 @@ class TestFilterConfiguration:
         filter_1 = FilterConfiguration.model_validate({
             "id": cls.id_1,
             "minimum_irr": "1.1",
-            "minimum_score": 0.5,
+            "minimum_amount": 1000,
             "minimum_duration": 30,
         })
         filter_2 = FilterConfiguration.model_validate({
             "id": cls.id_2,
             "minimum_irr": "1.1",
-            "minimum_score": 0.5,
+            "minimum_amount": 1000,
             "minimum_duration": 10,
         })
         assert filter_1 != filter_2

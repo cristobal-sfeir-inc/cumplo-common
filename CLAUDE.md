@@ -7,7 +7,8 @@ services (orchestrator, herald, spotter, tailor, accountant).
 
 ## Build & Test
 - Install deps: `poetry install`
-- Run tests: `poetry run pytest`
+- Run tests: `poetry run pytest` (tests that need the Firestore emulator are skipped)
+- Run every test: `make integration` (starts the emulator in Docker)
 - Auto-fix lint + format: `make format`
 - Verify code quality (CI gate): `make lint`
 - Full local CI simulation (lint + tests): `make check`
@@ -30,6 +31,14 @@ To cut a release:
 - Auth to Artifact Registry is **keyless** via Workload Identity Federation (repo-scoped OIDC
   → `cumplo-pypi` service account). No keys or secrets are stored in GitHub.
 - Registry: `cumplo-pypi` (Python) in `us-central1`, project `cumplo-scraper`.
+
+## Deliveries
+- `Delivery` records one alert to one user through one channel, under `users/{id}/deliveries/{id}`. This is what makes
+  each alert go out once.
+- Transitions are pure methods of `Delivery`. `DeliveryCollection` applies them atomically: use `claim()` before sending
+  and `update()` for everything else. Never write a delivery directly.
+- A Firestore TTL policy on `expires_at` removes old records.
+- `firestore.client` connects on first use, so importing the library needs no credentials.
 
 ## Git workflow
 - Branch prefixes: `feat/`, `fix/`, `chore/`, `ci/`. Conventional-commit subjects (`feat:`, `fix:`, …).

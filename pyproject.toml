@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "cumplo-common"
-version = "1.12.10"
+version = "2.0.0"
 description = "A one-stop library that centralizes the core logic and protects the domain of the Cumplo API project"
 authors = ["Cristobal Sfeir <hello@crisotbalsfeir.com>"]
 packages = [{ include = "cumplo_common" }]
@@ -9,7 +9,7 @@ packages = [{ include = "cumplo_common" }]
 python = "^3.13"
 pydantic = "^2.1.1"
 arrow = "^1.2.3"
-firebase-admin = "^6.2.0"
+google-cloud-firestore = "^2.19.0"
 babel = "^2.12.1"
 python-dotenv = "^1.0.0"
 google-cloud-tasks = "^2.14.1"

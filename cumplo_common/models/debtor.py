@@ -17,5 +17,5 @@ class Debtor(BaseModel):
     economic_sector: str | None = Field(None)
     portfolio: Portfolio = Field(...)
     description: str | None = Field(None)
-    first_appearance: datetime = Field(...)
+    first_appearance: datetime | None = Field(None)
     dicom: bool | None = Field(None)

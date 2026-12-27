@@ -12,13 +12,13 @@ from .credentials import Credentials
 from .credit import CreditType
 from .currency import Currency
 from .debtor import Debtor
+from .delivery import Delivery, DeliveryStatus
 from .event_private import PrivateEvent
 from .event_public import PublicEvent
 from .filter_configuration import FilterConfiguration
 from .funding_request import DurationUnit, FundingRequest
 from .investment import Investment
 from .movement import Movement
-from .notification import Notification
 from .portfolio import Portfolio, PortfolioCategory
 from .session import Session
 from .simulation import Simulation
@@ -35,6 +35,8 @@ __all__ = [
     "CreditType",
     "Currency",
     "Debtor",
+    "Delivery",
+    "DeliveryStatus",
     "DurationUnit",
     "FilterConfiguration",
     "FundingRequest",
@@ -42,7 +44,6 @@ __all__ = [
     "Investment",
     "InvestmentPortfolio",
     "Movement",
-    "Notification",
     "Portfolio",
     "PortfolioCategory",
     "PrivateEvent",

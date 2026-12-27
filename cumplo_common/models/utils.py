@@ -36,23 +36,15 @@ class StrEnum(enum.StrEnum):
         yield from cls
 
 
-class EventModel(BaseModel):
-    """Minimal model carrying an integer ID used by events."""
-
-    id: int
-
-
 class Event(StrEnum):
-    """Base class for domain events, associating a string value with an EventModel type."""
+    """Base class for domain events, associating a string value with the model of its content."""
 
     _name_: str
     model: type[BaseModel]
-    is_recurring: bool
 
-    def __new__(cls, value: str, model: type[BaseModel], is_recurring: bool = False) -> Self:  # noqa: FBT001, FBT002
+    def __new__(cls, value: str, model: type[BaseModel]) -> Self:
         """Create a new instance of the Enum with the given value and model."""
         obj = str.__new__(cls, value)
-        obj.is_recurring = is_recurring
         obj._value_ = value
         obj.model = model
         return obj

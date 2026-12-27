@@ -41,7 +41,6 @@ class FundingRequest(BaseModel):
     id: int = Field(...)
     amount: int = Field(...)
     irr: Decimal = Field(...)
-    score: Decimal = Field(...)
     due_date: str = Field(...)
     raised_amount: int = Field(...)
     maximum_investment: int = Field(...)
