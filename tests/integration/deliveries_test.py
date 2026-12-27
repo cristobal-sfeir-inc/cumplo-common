@@ -19,7 +19,7 @@ from cumplo_common.models import Delivery, DeliveryStatus, PublicEvent
 
 pytestmark = pytest.mark.skipif(not os.getenv("FIRESTORE_EMULATOR_HOST"), reason="Needs the Firestore emulator")
 
-WORKERS = 10
+WORKERS = 25
 
 
 @pytest.fixture
