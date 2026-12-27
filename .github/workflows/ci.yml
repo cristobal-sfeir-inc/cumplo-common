@@ -39,5 +39,13 @@ jobs:
       - name: Lint
         run: make lint
 
+      - name: Start Firestore emulator
+        run: |
+          docker run -d -p 8200:8200 gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators \
+            gcloud emulators firestore start --host-port=0.0.0.0:8200
+          timeout 60 bash -c 'until curl -sf http://127.0.0.1:8200; do sleep 1; done'
+
       - name: Pytest
         run: poetry run pytest
+        env:
+          FIRESTORE_EMULATOR_HOST: 127.0.0.1:8200

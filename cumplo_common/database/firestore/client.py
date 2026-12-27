@@ -1,38 +1,42 @@
-"""Firestore client singleton for the Cumplo database."""
+"""Firestore client for the Cumplo database."""
 
-from typing import Self
+from functools import cached_property
 
-from firebase_admin import credentials, firestore, initialize_app
+from google.cloud.firestore import Client as FirestoreClient
 
 from cumplo_common.utils.constants import PROJECT_ID
 
+from .deliveries import DeliveryCollection
 from .users import DisabledCollection, UserCollection
 
 
 class Client:
-    """Singleton Firestore client that provides access to user and disabled collections."""
+    """
+    Access to the database collections.
 
-    _instance: Self | None = None
-    _initialized: bool = False
+    It connects on first use, so importing it needs no credentials.
 
-    users: UserCollection
-    disabled: DisabledCollection
-    client: firestore.Client  # pyright: ignore[reportAttributeAccessIssue]
+    """
 
-    def __new__(cls) -> Self:
-        """Return the singleton instance, creating it if necessary."""
-        if cls._instance is None:
-            cls._instance = super().__new__(cls)
-            cls._instance._initialized = False
-        return cls._instance
+    @cached_property
+    def client(self) -> FirestoreClient:
+        """The underlying Firestore client."""
+        return FirestoreClient(project=PROJECT_ID or None)
 
-    def __init__(self) -> None:
-        if not self._initialized:
-            initialize_app(credential=credentials.ApplicationDefault(), options={"projectId": PROJECT_ID})
-            self.client = firestore.client()
-            self.users = UserCollection(self.client)
-            self.disabled = DisabledCollection(self.client)
-            self._initialized = True
+    @cached_property
+    def users(self) -> UserCollection:
+        """The active users."""
+        return UserCollection(self.client)
+
+    @cached_property
+    def disabled(self) -> DisabledCollection:
+        """The disabled users."""
+        return DisabledCollection(self.client)
+
+    @cached_property
+    def deliveries(self) -> DeliveryCollection:
+        """The alerts sent to each user."""
+        return DeliveryCollection(self.client)
 
 
 client = Client()

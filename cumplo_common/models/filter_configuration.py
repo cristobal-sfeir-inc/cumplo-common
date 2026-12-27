@@ -43,7 +43,6 @@ class FilterConfiguration(BaseModel):
     id: ulid.ULID = Field(...)
     name: str | None = Field(None)
     minimum_amount: PositiveInt | None = Field(None)
-    minimum_score: Decimal | None = Field(None, ge=0, le=1)
     target_credit_types: list[CreditType] | None = Field(None)
 
     minimum_duration: PositiveInt | None = Field(None)

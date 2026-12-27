@@ -13,7 +13,7 @@ class PrivateEvent(Event):
 
     # Events
     FUNDING_REQUEST_AVAILABLE = "funding_request.available", FundingRequest
-    FUNDING_REQUEST_PROMISING = "funding_request.promising", FundingRequest, True
+    FUNDING_REQUEST_PROMISING = "funding_request.promising", FundingRequest
 
     USER_NOTIFICATIONS_UPDATED = "user.notifications.updated", User
     USER_CREDENTIALS_UPDATED = "user.credentials.updated", User
