@@ -1,4 +1,4 @@
-"""Listing domain model: everything that was open for investment at a given moment."""
+"""Listing domain model: everything that Cumplo listed at a given moment."""
 
 from datetime import datetime
 
@@ -9,11 +9,12 @@ from .base_model import BaseModel
 
 class Listing(BaseModel):
     """
-    IDs of every open funding request, including those that couldn't be read.
+    IDs of every listed funding request, including those that couldn't be read.
 
-    It tells apart a funding request that is gone from one that is missing because of an error.
+    It tells apart a funding request that was withdrawn from one that was funded or that is missing because of an error.
 
     """
 
     read_at: datetime = Field(...)
-    ids: list[int] = Field(...)
+    open: list[int] = Field(...)
+    funded: list[int] = Field(...)
