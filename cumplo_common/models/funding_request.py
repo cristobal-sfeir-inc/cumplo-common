@@ -4,8 +4,10 @@ from decimal import Decimal
 from functools import cached_property
 from math import ceil
 
+import arrow
 from pydantic import Field, computed_field
 
+from cumplo_common.finance import CashFlow, xirr
 from cumplo_common.utils.constants import CUMPLO_BASE_URL, SIMULATION_AMOUNT
 
 from .base_model import BaseModel
@@ -77,6 +79,25 @@ class FundingRequest(BaseModel):
         """Calculates the monthly profit rate for the funding request."""
         value = (1 + self.irr / 100) ** Decimal(1 / 12) - 1
         return round(Decimal(value), ndigits=4)
+
+    @computed_field  # type: ignore[misc]
+    @cached_property
+    def net_annual_return(self) -> Decimal | None:
+        """
+        Calculates the yearly return after every fee, where 0.1 is 10%.
+
+        Unlike the IRR published by Cumplo, it takes into account that installments return part of the capital early.
+
+        """
+        if not (installments := self.simulation.installments):
+            return None
+
+        end, term = arrow.get(max(x.date for x in installments)), self.duration.value
+        start = end.shift(months=-term) if self.duration.unit == DurationUnit.MONTH else end.shift(days=-term)
+        payments = [CashFlow(x.date.date(), x.amount) for x in installments]
+        if (rate := xirr([CashFlow(start.date(), -self.simulation.investment), *payments])) is None:
+            return None
+        return round(Decimal(rate), ndigits=4)
 
     @computed_field  # type: ignore[misc]
     @cached_property

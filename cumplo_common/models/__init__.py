@@ -17,12 +17,11 @@ from .event_private import PrivateEvent
 from .event_public import PublicEvent
 from .filter_configuration import FilterConfiguration
 from .funding_request import DurationUnit, FundingRequest
-from .investment import Investment
-from .movement import Movement
+from .listing import Listing
 from .portfolio import Portfolio, PortfolioCategory
 from .session import Session
 from .simulation import Simulation
-from .user import Balance, InvestmentPortfolio, User
+from .user import Balance, User
 from .utils import StrEnum
 
 __all__ = [
@@ -41,9 +40,7 @@ __all__ = [
     "FilterConfiguration",
     "FundingRequest",
     "IFTTTConfiguration",
-    "Investment",
-    "InvestmentPortfolio",
-    "Movement",
+    "Listing",
     "Portfolio",
     "PortfolioCategory",
     "PrivateEvent",

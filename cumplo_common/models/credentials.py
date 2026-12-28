@@ -14,11 +14,11 @@ from .base_model import BaseModel
 class Credentials(BaseModel):
     """Cumplo user credentials with encrypted password storage."""
 
-    email: str = Field(pattern=r"^[\w\.\-\+]+@([\w\-]+\.)+[\w\-]{2,4}$")
-    password: str = Field()
+    email: str = Field(pattern=r"^[\w\.\-\+]+@([\w\-]+\.)+[\w\-]{2,4}$", repr=False)
+    password: str = Field(repr=False)
     user_id: str = Field(...)
     company_id: str = Field(...)
-    company_nin: str = Field(...)
+    company_nin: str = Field(..., repr=False)
     valid: bool = Field(default=True)
 
     @property

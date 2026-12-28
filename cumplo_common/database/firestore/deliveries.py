@@ -3,24 +3,16 @@
 from collections.abc import Callable
 from datetime import UTC, datetime
 from logging import getLogger
-from random import uniform
-from time import sleep
 
-from google.api_core.exceptions import Aborted, AlreadyExists, FailedPrecondition
 from google.cloud.firestore import Client as FirestoreClient
 from google.cloud.firestore import DocumentReference
 
 from cumplo_common.models.delivery import Delivery
 from cumplo_common.utils.constants import DELIVERIES_COLLECTION, USERS_COLLECTION
 
+from . import atomic
+
 logger = getLogger(__name__)
-
-MAX_UPDATE_ATTEMPTS = 10
-MAX_BACKOFF_SECONDS = 0.2
-
-
-class ConcurrentUpdateError(Exception):
-    """Raised when a delivery keeps changing while it's being updated."""
 
 
 class DeliveryCollection:
@@ -67,9 +59,7 @@ class DeliveryCollection:
         if existing := self.update(id_user, delivery.id, claim_if_due):
             return existing if claimed else None
 
-        try:
-            self._document(id_user, delivery.id).create(delivery.model_dump())
-        except (Aborted, AlreadyExists):
+        if not atomic.create(self._document(id_user, delivery.id), delivery):
             # NOTE: Nothing was written here. If the other worker fails too, the next cycle offers the alert again
             logger.info(f"Delivery {delivery.id} of user {id_user} was claimed by another worker")
             return None
@@ -84,31 +74,8 @@ class DeliveryCollection:
             id_delivery (str): The delivery to be updated
             change (Callable[[Delivery], Delivery]): Pure function that returns the new state, it may run more than once
 
-        Raises:
-            ConcurrentUpdateError: When other workers keep modifying the delivery
-
         Returns:
             Delivery | None: The resulting delivery, or None if it doesn't exist
 
         """
-        document = self._document(id_user, id_delivery)
-
-        for _ in range(MAX_UPDATE_ATTEMPTS):
-            snapshot = document.get()
-            if not (data := snapshot.to_dict()):
-                return None
-
-            current = Delivery.model_validate(data)
-            updated = change(current)
-            if updated == current:
-                return current
-
-            try:
-                unchanged = self.client.write_option(last_update_time=snapshot.update_time)
-                document.update(updated.model_dump(), option=unchanged)
-            except (Aborted, FailedPrecondition):
-                sleep(uniform(0, MAX_BACKOFF_SECONDS))  # noqa: S311
-            else:
-                return updated
-
-        raise ConcurrentUpdateError(f"Delivery {id_delivery} of user {id_user} changed {MAX_UPDATE_ATTEMPTS} times")
+        return atomic.update(self.client, self._document(id_user, id_delivery), Delivery, change)
