@@ -1,3 +1,4 @@
+from .alert import MonthlySummary, ReceivedPayment
 from .base_model import BaseModel
 from .borrower import Borrower
 from .channel import (
@@ -41,10 +42,12 @@ __all__ = [
     "FundingRequest",
     "IFTTTConfiguration",
     "Listing",
+    "MonthlySummary",
     "Portfolio",
     "PortfolioCategory",
     "PrivateEvent",
     "PublicEvent",
+    "ReceivedPayment",
     "Session",
     "Simulation",
     "StrEnum",
