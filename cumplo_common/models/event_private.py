@@ -1,6 +1,7 @@
 """Internal (private) event definitions."""
 
 from cumplo_common.models.funding_request import FundingRequest
+from cumplo_common.models.holdings import Holdings
 from cumplo_common.models.listing import Listing
 from cumplo_common.models.user import User
 
@@ -14,6 +15,8 @@ class PrivateEvent(Event):
     FUNDING_REQUEST_LISTED = "funding_request.listed", Listing
     FUNDING_REQUEST_AVAILABLE = "funding_request.available", FundingRequest
     FUNDING_REQUEST_PROMISING = "funding_request.promising", FundingRequest
+
+    PORTFOLIO_UPDATED = "portfolio.updated", Holdings
 
     USER_NOTIFICATIONS_UPDATED = "user.notifications.updated", User
     USER_CREDENTIALS_UPDATED = "user.credentials.updated", User
