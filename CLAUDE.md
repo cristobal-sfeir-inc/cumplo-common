@@ -40,6 +40,14 @@ To cut a release:
 - A Firestore TTL policy on `expires_at` removes old records.
 - `firestore.client` connects on first use, so importing the library needs no credentials.
 
+## Shared rules
+- `filters.matches()` decides whether a funding request meets a `FilterConfiguration`. Every service uses it, so an alert
+  and an investment rule with the same filter always agree. Add new conditions to `FILTERS`.
+- `FundingRequest.net_annual_return` is the real yearly return after fees. `irr` is the figure published by Cumplo, which
+  ignores that installments return capital early.
+- Declare secrets and personal data with `Field(repr=False)`: they're saved, but never printed or logged.
+- Change documents that several workers may touch with `database.firestore.atomic`.
+
 ## Git workflow
 - Branch prefixes: `feat/`, `fix/`, `chore/`, `ci/`. Conventional-commit subjects (`feat:`, `fix:`, …).
 - `master` is protected by the `not-cumplo-audit-gate` ruleset: every change needs a **PR +

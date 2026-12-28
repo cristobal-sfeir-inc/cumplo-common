@@ -13,7 +13,7 @@ from .base_model import BaseModel
 class Session(BaseModel):
     """Authenticated session token with expiry."""
 
-    token: str = Field(...)
+    token: str = Field(..., repr=False)
     date: datetime = Field(default_factory=lambda: arrow.utcnow().datetime)
 
     @property

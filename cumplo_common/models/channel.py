@@ -66,7 +66,7 @@ class IFTTTConfiguration(ChannelConfiguration):
     """IFTTT webhook channel configuration."""
 
     type_: Literal[ChannelType.IFTTT] = ChannelType.IFTTT  # pyright: ignore[reportIncompatibleVariableOverride]
-    key: str = Field(...)
+    key: str = Field(..., repr=False)
     event: str = Field(...)
 
     @field_validator("key", mode="before")
@@ -90,7 +90,7 @@ class WhatsappConfiguration(ChannelConfiguration):
     """WhatsApp channel configuration."""
 
     type_: Literal[ChannelType.WHATSAPP] = ChannelType.WHATSAPP  # pyright: ignore[reportIncompatibleVariableOverride]
-    phone_number: str = Field(pattern=PHONE_NUMBER_REGEX)
+    phone_number: str = Field(pattern=PHONE_NUMBER_REGEX, repr=False)
 
 
 class WebhookConfiguration(ChannelConfiguration):
@@ -98,7 +98,7 @@ class WebhookConfiguration(ChannelConfiguration):
 
     enabled_events: set[PublicEvent] | ALL_EVENTS_TYPE = Field(default_factory=set)
     type_: Literal[ChannelType.WEBHOOK] = ChannelType.WEBHOOK  # pyright: ignore[reportIncompatibleVariableOverride]
-    url: str = Field(..., max_length=2000)
+    url: str = Field(..., max_length=2000, repr=False)
 
     @field_validator("url", mode="before")
     @classmethod
