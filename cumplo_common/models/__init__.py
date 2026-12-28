@@ -18,6 +18,7 @@ from .event_private import PrivateEvent
 from .event_public import PublicEvent
 from .filter_configuration import FilterConfiguration
 from .funding_request import DurationUnit, FundingRequest
+from .holdings import Holding, Holdings
 from .listing import Listing
 from .portfolio import Portfolio, PortfolioCategory
 from .session import Session
@@ -40,6 +41,8 @@ __all__ = [
     "DurationUnit",
     "FilterConfiguration",
     "FundingRequest",
+    "Holding",
+    "Holdings",
     "IFTTTConfiguration",
     "Listing",
     "MonthlySummary",
