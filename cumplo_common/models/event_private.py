@@ -2,6 +2,7 @@
 
 from cumplo_common.models.funding_request import FundingRequest
 from cumplo_common.models.holdings import Holdings
+from cumplo_common.models.investment import InvestmentRequest, InvestmentResult
 from cumplo_common.models.listing import Listing
 from cumplo_common.models.user import User
 
@@ -17,6 +18,7 @@ class PrivateEvent(Event):
     FUNDING_REQUEST_PROMISING = "funding_request.promising", FundingRequest
 
     PORTFOLIO_UPDATED = "portfolio.updated", Holdings
+    INVESTMENT_SETTLED = "investment.settled", InvestmentResult
 
     USER_NOTIFICATIONS_UPDATED = "user.notifications.updated", User
     USER_CREDENTIALS_UPDATED = "user.credentials.updated", User
@@ -26,3 +28,4 @@ class PrivateEvent(Event):
 
     # Commands
     FUNDING_REQUEST_FILTER = "funding_request.filter", FundingRequest
+    INVESTMENT_REQUESTED = "investment.requested", InvestmentRequest
