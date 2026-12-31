@@ -2,7 +2,6 @@
 
 from decimal import Decimal
 from functools import cached_property
-from math import ceil
 
 import arrow
 from pydantic import Field, computed_field
@@ -75,13 +74,6 @@ class FundingRequest(BaseModel):
 
     @computed_field  # type: ignore[misc]
     @cached_property
-    def monthly_profit_rate(self) -> Decimal:
-        """Calculates the monthly profit rate for the funding request."""
-        value = (1 + self.irr / 100) ** Decimal(1 / 12) - 1
-        return round(Decimal(value), ndigits=4)
-
-    @computed_field  # type: ignore[misc]
-    @cached_property
     def net_annual_return(self) -> Decimal | None:
         """
         Calculates the yearly return after every fee, where 0.1 is 10%.
@@ -123,19 +115,6 @@ class FundingRequest(BaseModel):
     def url(self) -> str:
         """Builds the URL for the funding request."""
         return f"{CUMPLO_BASE_URL}/{self.id}"
-
-    def monthly_profit(self, amount: int) -> int:
-        """
-        Calculate the monthly profit for a given amount.
-
-        Args:
-            amount (int): The amount to calculate the profit for
-
-        Returns:
-            int: The monthly profit for the given amount
-
-        """
-        return ceil(self.monthly_profit_rate * amount)
 
     @computed_field  # type: ignore[misc]
     @cached_property

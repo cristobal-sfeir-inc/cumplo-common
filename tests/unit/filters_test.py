@@ -92,11 +92,6 @@ class TestMatches:
         """Should include the exact limit and exclude what is below it."""
         assert matches(configure(minimum_monthly_net_return=minimum), ONE_PAYMENT) is expected
 
-    def test_old_name_still_applies(self) -> None:
-        """Should never lose a limit that was saved with the old name."""
-        assert matches(configure(minimum_monthly_profit_rate="0.008"), ONE_PAYMENT)
-        assert not matches(configure(minimum_monthly_profit_rate="0.0081"), ONE_PAYMENT)
-
     def test_unknown_net_return(self) -> None:
         """Should exclude an unknown return only when a minimum is asked for."""
         assert matches(configure(), build([]))
