@@ -1,4 +1,4 @@
-from .alert import MonthlySummary, ReceivedPayment
+from .alert import CreatedInvestment, MonthlySummary, ReceivedPayment
 from .base_model import BaseModel
 from .borrower import Borrower
 from .channel import (
@@ -19,6 +19,7 @@ from .event_public import PublicEvent
 from .filter_configuration import FilterConfiguration
 from .funding_request import DurationUnit, FundingRequest
 from .holdings import Holding, Holdings
+from .investment import InvestmentRequest, InvestmentResult, InvestmentStatus
 from .listing import Listing
 from .portfolio import Portfolio, PortfolioCategory
 from .session import Session
@@ -32,6 +33,7 @@ __all__ = [
     "Borrower",
     "ChannelConfiguration",
     "ChannelType",
+    "CreatedInvestment",
     "Credentials",
     "CreditType",
     "Currency",
@@ -44,6 +46,9 @@ __all__ = [
     "Holding",
     "Holdings",
     "IFTTTConfiguration",
+    "InvestmentRequest",
+    "InvestmentResult",
+    "InvestmentStatus",
     "Listing",
     "MonthlySummary",
     "Portfolio",

@@ -24,6 +24,16 @@ class ReceivedPayment(BaseModel):
     pending: int = Field(ge=0)  # Capital of the credit that hasn't been returned
 
 
+class CreatedInvestment(BaseModel):
+    """New investment in the account, whoever made it."""
+
+    id: int  # Of the credit, because somebody can invest twice in the same funding request
+    borrower: str
+    amount: int = Field(gt=0)
+    profit: int  # Expected, after every fee
+    days: int = Field(ge=0)  # Until the last payment
+
+
 class MonthlySummary(BaseModel):
     """What somebody earned in a month, and what they're owed."""
 
