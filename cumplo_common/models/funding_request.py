@@ -101,6 +101,19 @@ class FundingRequest(BaseModel):
 
     @computed_field  # type: ignore[misc]
     @cached_property
+    def monthly_net_return(self) -> Decimal | None:
+        """
+        Calculates the monthly equivalent of the net yearly return, where 0.01 is 1%.
+
+        It's what is filtered, sorted and shown to people.
+
+        """
+        if (yearly := self.net_annual_return) is None:
+            return None
+        return round((1 + yearly) ** (Decimal(1) / 12) - 1, ndigits=4)
+
+    @computed_field  # type: ignore[misc]
+    @cached_property
     def is_completed(self) -> bool:
         """Checks if the funding request is fully funded."""
         return self.raised_percentage == Decimal(1)

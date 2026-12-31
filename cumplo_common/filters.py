@@ -60,28 +60,6 @@ class MinimumAmountFilter(Filter):
         return funding_request.amount >= self.configuration.minimum_amount
 
 
-class MinimumMonthlyProfitFilter(Filter):
-    """Exclude funding requests whose monthly profit rate is below the configured minimum."""
-
-    def _apply(self, funding_request: FundingRequest) -> bool:
-        """Filter out the funding requests that have a monthly profit lower than the minimum."""
-        if self.configuration.minimum_monthly_profit_rate is None:
-            return True
-
-        return funding_request.monthly_profit_rate >= self.configuration.minimum_monthly_profit_rate
-
-
-class MinimumIRRFilter(Filter):
-    """Exclude funding requests whose internal rate of return is below the configured minimum."""
-
-    def _apply(self, funding_request: FundingRequest) -> bool:
-        """Filter out the funding requests that have an IRR lower than the minimum."""
-        if self.configuration.minimum_irr is None:
-            return True
-
-        return funding_request.irr >= self.configuration.minimum_irr
-
-
 class MinimumDurationFilter(Filter):
     """Exclude funding requests whose duration is shorter than the configured minimum."""
 
@@ -114,16 +92,16 @@ class MaximumDurationFilter(Filter):
         return duration <= self.configuration.maximum_duration
 
 
-class MinimumNetReturnFilter(Filter):
-    """Exclude funding requests whose net yearly return is unknown or below the configured minimum."""
+class MinimumMonthlyNetReturnFilter(Filter):
+    """Exclude funding requests whose monthly net return is unknown or below the configured minimum."""
 
     def _apply(self, funding_request: FundingRequest) -> bool:
-        """Filter out the funding requests that have a net yearly return lower than the minimum."""
-        if self.configuration.minimum_net_return is None:
+        """Filter out the funding requests that have a monthly net return lower than the minimum."""
+        if self.configuration.minimum_monthly_net_return is None:
             return True
 
-        net_return = funding_request.net_annual_return
-        return net_return is not None and net_return >= self.configuration.minimum_net_return
+        net_return = funding_request.monthly_net_return
+        return net_return is not None and net_return >= self.configuration.minimum_monthly_net_return
 
 
 class DicomFilter(Filter):
@@ -171,9 +149,7 @@ FILTERS: tuple[type[Filter], ...] = (
     MinimumAmountFilter,
     CreditTypeFilter,
     MinimumInvestmentFilter,
-    MinimumIRRFilter,
-    MinimumNetReturnFilter,
-    MinimumMonthlyProfitFilter,
+    MinimumMonthlyNetReturnFilter,
     DicomFilter,
     MinimumDurationFilter,
     MaximumDurationFilter,

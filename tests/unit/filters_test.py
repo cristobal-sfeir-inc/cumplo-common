@@ -71,18 +71,38 @@ class TestNetAnnualReturn:
         assert FundingRequest.model_validate(ONE_PAYMENT.json()).net_annual_return == ONE_PAYMENT.net_annual_return
 
 
+class TestMonthlyNetReturn:
+    @pytest.mark.parametrize(
+        ("received", "expected"),
+        [(1_100_000, "0.0080"), (1_199_900, "0.0153"), (1_000_000, "0"), (900_000, "-0.0087"), (1_000, "-0.4377")],
+    )
+    def test_from_the_yearly_one(self, received: int, expected: str) -> None:
+        """Should give the yearly return when it's compounded for twelve months, even with losses."""
+        assert build([(datetime(2027, 1, 1, tzinfo=UTC), received)]).monthly_net_return == Decimal(expected)
+
+    def test_unknown(self) -> None:
+        """Should be unknown when the yearly one is."""
+        assert build([]).monthly_net_return is None
+        assert "monthly_net_return" not in build([]).json()
+
+
 class TestMatches:
-    @pytest.mark.parametrize(("minimum", "expected"), [("0.0999", True), ("0.1", True), ("0.1001", False)])
+    @pytest.mark.parametrize(("minimum", "expected"), [("0.0079", True), ("0.008", True), ("0.0081", False)])
     def test_minimum_net_return(self, minimum: str, expected: bool) -> None:
         """Should include the exact limit and exclude what is below it."""
-        assert matches(configure(minimum_net_return=minimum), ONE_PAYMENT) is expected
+        assert matches(configure(minimum_monthly_net_return=minimum), ONE_PAYMENT) is expected
+
+    def test_old_name_still_applies(self) -> None:
+        """Should never lose a limit that was saved with the old name."""
+        assert matches(configure(minimum_monthly_profit_rate="0.008"), ONE_PAYMENT)
+        assert not matches(configure(minimum_monthly_profit_rate="0.0081"), ONE_PAYMENT)
 
     def test_unknown_net_return(self) -> None:
         """Should exclude an unknown return only when a minimum is asked for."""
         assert matches(configure(), build([]))
-        assert not matches(configure(minimum_net_return=0), build([]))
+        assert not matches(configure(minimum_monthly_net_return=0), build([]))
 
     def test_every_condition_is_needed(self) -> None:
         """Should reject a funding request that fails a single condition."""
-        assert matches(configure(minimum_irr=10, maximum_duration=365), ONE_PAYMENT)
-        assert not matches(configure(minimum_irr=10, maximum_duration=364), ONE_PAYMENT)
+        assert matches(configure(minimum_amount=5_000_000, maximum_duration=365), ONE_PAYMENT)
+        assert not matches(configure(minimum_amount=5_000_000, maximum_duration=364), ONE_PAYMENT)
