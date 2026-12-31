@@ -4,6 +4,7 @@ import string
 import unicodedata
 
 SEPARATORS = ["_", "-"]
+MINIMUM_KEY_LENGTH = 16  # NOTE: Showing part of a shorter one would say too much about it
 
 
 def clean_text(error: str) -> str:
@@ -43,4 +44,4 @@ def secure_key(key: str) -> str:
         str: A loggable version of the key
 
     """
-    return f"{key[:5]}{'*' * (len(key) - 15)}{key[-10:]}"
+    return f"{key[:4]}***" if len(key) >= MINIMUM_KEY_LENGTH else "***"

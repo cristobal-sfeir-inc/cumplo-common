@@ -42,4 +42,5 @@ class InvestmentResult(BaseModel):
     id: int
     status: InvestmentStatus
     reason: str | None = None
+    retryable: bool = True  # Whether it's worth requesting a blocked one again
     at: datetime
