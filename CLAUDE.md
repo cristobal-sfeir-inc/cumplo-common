@@ -44,7 +44,9 @@ To cut a release:
 - `filters.matches()` decides whether a funding request meets a `FilterConfiguration`. Every service uses it, so an alert
   and an investment rule with the same filter always agree. Add new conditions to `FILTERS`.
 - `FundingRequest.net_annual_return` is the real yearly return after fees. `irr` is the figure published by Cumplo, which
-  ignores that installments return capital early.
+  ignores that installments return capital early. Filter, sort and show `monthly_net_return`, its monthly equivalent.
+- An unknown limit in a filter must never be ignored: it would let more funding requests through. To rename one, first
+  publish a version that reads both names (`RENAMED`), deploy it to whoever reads filters, and only then migrate.
 - Declare secrets and personal data with `Field(repr=False)`: they're saved, but never printed or logged.
 - Change documents that several workers may touch with `database.firestore.atomic`.
 
