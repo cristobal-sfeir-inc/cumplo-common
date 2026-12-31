@@ -5,18 +5,17 @@ from json import loads
 from typing import Any, Self
 
 import ulid
-from pydantic import Field, PositiveInt, field_validator, model_validator
+from pydantic import ConfigDict, Field, PositiveInt, field_validator, model_validator
 
 from .base_model import BaseModel
 from .credit import CreditType
 from .portfolio import PortfolioCategory, PortfolioCategoryUnit
 
-RENAMED = {"minimum_monthly_profit_rate": "minimum_monthly_net_return"}
-REMOVED = ("minimum_irr", "minimum_net_return")
-
 
 class PortfolioFilterConfiguration(BaseModel):
     """Filter configuration for a specific portfolio status and data unit."""
+
+    model_config = ConfigDict(extra="forbid")
 
     unit: PortfolioCategoryUnit = Field(...)
     category: PortfolioCategory = Field(...)
@@ -41,7 +40,14 @@ class PortfolioFilterConfiguration(BaseModel):
 
 
 class FilterConfiguration(BaseModel):
-    """Configuration settings for filtering funding requests."""
+    """
+    Configuration settings for filtering funding requests.
+
+    Unknown limits are refused, because ignoring one would let more funding requests through.
+
+    """
+
+    model_config = ConfigDict(extra="forbid")
 
     id: ulid.ULID = Field(...)
     name: str | None = Field(None)
@@ -57,28 +63,6 @@ class FilterConfiguration(BaseModel):
     ignore_dicom: bool = Field(default=False)
     maximum_debtors: PositiveInt | None = Field(None)
     portfolio: list[PortfolioFilterConfiguration] = Field(default_factory=list)
-
-    @model_validator(mode="before")
-    @classmethod
-    def _translate_old_names(cls, value: Any) -> Any:
-        """
-        Accept the filters saved with an old name.
-
-        Those that no longer exist are refused, because ignoring them would let more funding requests through.
-
-        """
-        if not isinstance(value, dict):
-            return value
-        data = dict(value)
-        if removed := [x for x in REMOVED if data.pop(x, None) is not None]:
-            raise ValueError(f"{', '.join(removed)} no longer exists. Use minimum_monthly_net_return")
-        for old, new in RENAMED.items():
-            if (limit := data.pop(old, None)) is None:
-                continue
-            if data.get(new) is not None:
-                raise ValueError(f"{old} is the old name of {new}. Use only the new one")
-            data[new] = limit
-        return data
 
     @field_validator("id", mode="before")
     @classmethod
